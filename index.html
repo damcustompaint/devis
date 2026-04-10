@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAM CUSTOM PAINT - DEVIS</title>
+    <style>
+        :root { --primary: #e63946; --secondary: #1d3557; --accent: #fcd34d; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 10px; background-color: #f1f5f9; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 3px solid var(--primary); margin-bottom: 20px; padding-bottom: 10px; }
+        .logo-img { max-height: 90px; border-radius: 8px; }
+        
+        .section-title { color: var(--secondary); font-size: 1.1em; border-left: 4px solid var(--primary); padding-left: 10px; margin: 25px 0 10px 0; font-weight: bold; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--accent); padding: 15px; border-radius: 10px; border: 2px solid #f59e0b; }
+        .opt-label { display: flex; align-items: center; gap: 10px; font-weight: bold; cursor: pointer; }
+
+        .photo-picker { background: #f1f5f9; border: 2px dashed var(--secondary); padding: 15px; border-radius: 10px; text-align: center; cursor: pointer; }
+        .photo-preview-container { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+        .img-wrapper { position: relative; width: 120px; height: 120px; }
+        .img-wrapper img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+        .btn-del { position: absolute; top: -5px; right: -5px; background: var(--primary); color: white; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; }
+
+        .total-section { background: var(--secondary); color: white; padding: 25px; border-radius: 12px; text-align: center; margin-top: 25px; }
+        .total-price { font-size: 2.8em; font-weight: bold; color: #4ade80; margin: 10px 0; }
+        
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .btn { padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; font-size: 1em; }
+        .btn-print { background: var(--primary); color: white; }
+        .btn-mail { background: #3b82f6; color: white; }
+
+        @media print { .btn-group, select, .photo-picker, .btn-del, input[type="file"] { display: none !important; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <img src="logo.jpg" alt="Logo" class="logo-img" onerror="this.style.display='none'">
+        <h1>DEVIS DAM CUSTOM PAINT</h1>
+        <p style="font-size: 0.8em;">SIRET : 83910089800015 | TVA non applicable</p>
+    </div>
+
+    <div class="grid">
+        <input type="text" id="client" placeholder="Nom Client">
+        <input type="text" id="tel" placeholder="N° Téléphone">
+    </div>
+
+    <div class="section-title">CONFIGURATION</div>
+    <select id="clientType" onchange="calculer()">
+        <option value="pro">Professionnel (Tarif Net)</option>
+        <option value="particulier">Particulier (Tarif Net +10%)</option>
+    </select>
+
+    <select id="forfait" onchange="calculer()" style="margin-top:10px;">
+        <option value="0">-- Choisir le modèle --</option>
+        <optgroup label="YAMAHA --------------------">
+            <option value="799">MT (Uni) - 799€</option>
+            <option value="1199">MT (Déco) - 1199€</option>
+            <option value="1500">MT (Déco + Jantes) - 1500€</option>
+            <option value="999">R1/R7/R9 (Uni) - 999€</option>
+            <option value="1399">R1/R7/R9 (Déco) - 1399€</option>
+            <option value="1600">R1/R7/R9 (Déco + Jantes) - 1600€</option>
+            <option value="850">Tracer (Uni) - 850€</option>
+            <option value="1300">Tracer (Déco) - 1300€</option>
+            <option value="799">TMAX (Uni) - 799€</option>
+            <option value="1099">TMAX (Déco) - 1099€</option>
+            <option value="599">XSR 125 (Uni) - 599€</option>
+            <option value="799">XSR 125 (Déco) - 799€</option>
+        </optgroup>
+        <optgroup label="KAWASAKI ------------------">
+            <option value="999">ZX6R/ZX10R (Uni) - 999€</option>
+            <option value="1399">ZX6R/ZX10R (Déco) - 1399€</option>
+            <option value="1600">ZX6R/ZX10R (Déco + Jantes) - 1600€</option>
+            <option value="799">Z650/Z900/Z1100 (Uni) - 799€</option>
+            <option value="1299">Z650/Z900/Z1100 (Déco) - 1299€</option>
+            <option value="1500">Z650/Z900/Z1100 (Déco + Jantes) - 1500€</option>
+        </optgroup>
+    </select>
+
+    <div class="section-title">OPTIONS</div>
+    <div class="options-grid">
+        <label class="opt-label"><input type="checkbox" id="optMat" onchange="calculer()"> Finition Mate (+10%)</label>
+        <label class="opt-label"><input type="checkbox" id="optCam" onchange="calculer()"> Caméléon (+200€)</label>
+    </div>
+
+    <div class="section-title">PHOTOS DÉFAUTS (Max 3)</div>
+    <input type="file" id="photoInput" accept="image/*" multiple style="display: none;">
+    <div class="photo-picker" onclick="document.getElementById('photoInput').click()">+ Ajouter des photos</div>
+    <div id="photoPreviewContainer" class="photo-preview-container"></div>
+
+    <textarea id="notes" rows="3" placeholder="Notes (Couleurs, détails...) " style="margin-top:20px;"></textarea>
+
+    <div class="total-section">
+        <div id="recapList">Prêt pour le devis</div>
+        <div class="total-price" id="totalVal">0 €</div>
+        <div class="btn-group">
+            <button class="btn btn-print" onclick="window.print()">PDF / IMPRIMER</button>
+            <button class="btn btn-mail" onclick="envoyerMail()">ENVOYER PAR MAIL</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculer() {
+        let total = 0; let recap = "";
+        const f = document.getElementById('forfait');
+        if (f.value > 0) { 
+            total += parseFloat(f.value); 
+            recap += f.options[f.selectedIndex].text + " | "; 
+        }
+        if (document.getElementById('optCam').checked) { total += 200; recap += "Caméléon | "; }
+        if (document.getElementById('optMat').checked && total > 0) { total *= 1.1; recap += "Mat (+10%) | "; }
+        if (document.getElementById('clientType').value === 'particulier' && total > 0) { total *= 1.1; recap += "Particulier (+10%)"; }
+        
+        document.getElementById('recapList').innerText = recap || "Sélectionnez un modèle";
+        document.getElementById('totalVal').innerText = Math.round(total) + " €";
+    }
+
+    function envoyerMail() {
+        const nom = document.getElementById('client').value || "Client";
+        const total = document.getElementById('totalVal').innerText;
+        const recap = document.getElementById('recapList').innerText;
+        const notes = document.getElementById('notes').value;
+        const sujet = encodeURIComponent("Devis DAM Custom Paint - " + nom);
+        const corps = encodeURIComponent("Bonjour,\n\nVoici le récapitulatif du devis :\n\nClient : " + nom + "\nConfiguration : " + recap + "\nTotal : " + total + "\nNotes : " + notes + "\n\nCordialement.");
+        window.location.href = "mailto:?subject=" + sujet + "&body=" + corps;
+    }
+
+    document.getElementById('photoInput').addEventListener('change', function(e) {
+        const container = document.getElementById('photoPreviewContainer');
+        Array.from(e.target.files).slice(0, 3).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const wrap = document.createElement('div');
+                wrap.className = 'img-wrapper';
+                wrap.innerHTML = `<img src="${ev.target.result}"><button class="btn-del" onclick="this.parentElement.remove()">✕</button>`;
+                container.appendChild(wrap);
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+</body>
+</html>
